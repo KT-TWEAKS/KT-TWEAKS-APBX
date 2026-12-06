@@ -1,0 +1,106 @@
+/* Homepage art direction based on the kelvenapk portfolio.
+   Docs and changelog retain their existing layout and background. */
+:root:has(.kt-portfolio-home) {
+  --tone: 177, 119, 246;
+  --accent: #d6baff;
+}
+
+.kt-portfolio-home {
+  --kt-glass: #11131aec;
+  --kt-ui: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: #0c0e14 !important;
+}
+
+/* One motif behind the page: moving contours, without a grid or glow blobs. */
+.kt-portfolio-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+  contain: strict;
+  background: #0c0e14;
+}
+
+.kt-field-canvas,
+.kt-field-veil,
+.kt-wave-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.kt-field-canvas { opacity: .90; }
+.kt-field-veil { background: #080a0f25; }
+
+.kt-wave-fallback {
+  color: #9d8ec6;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: .75;
+  opacity: .37;
+  transform: translate(var(--kt-wave-x, 0px), calc(var(--kt-wave-y, 0px) + var(--kt-wave-scroll, 0px)));
+  transition: transform .38s ease-out;
+}
+
+.kt-wave-fallback path { vector-effect: non-scaling-stroke; }
+.kt-portfolio-home .kt-wave-fallback g {
+  transform-origin: center;
+  animation: kt-contour-drift 15s ease-in-out infinite alternate, kt-contour-color 39s linear infinite;
+}
+.kt-wave-canvas-active .kt-wave-fallback { display: none; }
+.kt-page-hidden .kt-wave-fallback g { animation-play-state: paused; }
+@keyframes kt-contour-drift {
+  from { transform: translate(-3%, 2%) scale(1.02) rotate(-3deg); }
+  to { transform: translate(4%, -4%) scale(1.11) rotate(2deg); }
+}
+@keyframes kt-contour-color {
+  0%,100% { stroke: #69a6dc; }
+  17% { stroke: #b28cf1; }
+  34% { stroke: #de8999; }
+  51% { stroke: #70c2d0; }
+  68% { stroke: #7c96e4; }
+  85% { stroke: #cd8ebc; }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The ambient field starts on, at a gentler cadence, with a page-level pause. */
+  .kt-portfolio-home:not(.kt-motion-off) .kt-wave-fallback g {
+    animation-duration: 24s, 52s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+.kt-signature-armed .kt-credit-signature path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.kt-signature-drawing .kt-credit-signature .sign-main {
+  animation: kt-sign-ink 2.55s cubic-bezier(.35,.1,.35,1) both;
+}
+.kt-signature-drawing .kt-credit-signature .sign-swash {
+  animation: kt-sign-ink .95s 2.2s both;
+}
+.kt-signature-drawing .kt-credit-signature .sign-tip {
+  animation: kt-sign-ink .55s 2.8s both;
+}
+@keyframes kt-sign-ink { to { stroke-dashoffset: 0; } }
+
+/* Keep the non-translating, one-time stroke draw on with the page setting.
+   The broader reduced-motion preference still limits other spatial effects. */
+@media (prefers-reduced-motion: reduce) {
+  .kt-portfolio-home:not(.kt-motion-off) .kt-signature-drawing .sign-main {
+    animation: kt-sign-ink 2.55s cubic-bezier(.35,.1,.35,1) both !important;
+  }
+  .kt-portfolio-home:not(.kt-motion-off) .kt-signature-drawing .sign-swash {
+    animation: kt-sign-ink .95s 2.2s both !important;
+  }
+  .kt-portfolio-home:not(.kt-motion-off) .kt-signature-drawing .sign-tip {
+    animation: kt-sign-ink .55s 2.8s both !important;
+  }
+}
+
+
+.kt-credit-signature .sign-swash { stroke-width: 1.15; opacity: .85; }
+.kt-credit-signature .sign-tip { stroke-width: 1.15; opacity: .8; }

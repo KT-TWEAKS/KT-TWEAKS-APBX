@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
 
 const questions = [
   ['O que é um APBX?', 'É um playbook empacotado para descrever mudanças de forma legível, versionada e auditável antes de chegar ao KT WIRZADE.'],
@@ -19,15 +20,15 @@ const questions = [
     <p>O catálogo é público e simples de consultar. O fluxo de registro continua separado; aqui você encontra apenas o que precisa para decidir com contexto.</p>
   </section>
   <section class="faq-section shell">
-    <div class="faq-toolbar"><label class="search-field"><span aria-hidden="true">⌕</span><input id="faq-search" type="search" placeholder="Buscar uma pergunta…" autocomplete="off" /></label><span class="faq-count">{questions.length.toString().padStart(2, '0')} respostas públicas</span></div>
+    <div class="faq-toolbar" hidden><label class="search-field"><Icon name="fa-magnifying-glass" /><input aria-label="Buscar uma pergunta" id="faq-search" type="search" placeholder="Buscar uma pergunta…" autocomplete="off" /></label><span class="faq-count">{questions.length.toString().padStart(2, '0')} respostas públicas</span></div>
     <div class="faq-list" id="faq-list">
-      {questions.map(([question, answer], index) => <details class="faq-item" data-faq data-search={`${question} ${answer}`.toLowerCase()} open={index === 0}><summary><span>{String(index + 1).padStart(2, '0')}</span><strong>{question}</strong><i aria-hidden="true">+</i></summary><p>{answer}</p></details>)}
+      {questions.map(([question, answer], index) => <details class="faq-item" data-faq data-search={`${question} ${answer}`.toLowerCase()} open={index === 0}><summary><span>{String(index + 1).padStart(2, '0')}</span><strong>{question}</strong><Icon name="fa-arrow-down" /></summary><p>{answer}</p></details>)}
     </div>
     <div class="no-results" id="faq-empty" hidden><strong>Nenhuma resposta encontrada.</strong><span>Tente outro termo ou limpe a busca.</span></div>
   </section>
   <section class="manifest-section shell"><div class="manifest-card faq-callout"><div><div class="eyebrow">DECISÃO INFORMADA</div><h2>Integridade é parte do fluxo.</h2><p>Confira o hash no cartão, leia o changelog e use o KT WIRZADE para revisar o impacto antes de aplicar qualquer alteração.</p></div><div class="manifest-actions"><a class="button button-primary" href="/comparar">Comparar playbooks</a><a class="button button-ghost" href="/termos">Ver termos e limites</a></div></div></section>
   <script is:inline>
-    const input = document.querySelector('#faq-search'); const items = [...document.querySelectorAll('[data-faq]')]; const empty = document.querySelector('#faq-empty');
+    const toolbar = document.querySelector('.faq-toolbar'); if (toolbar) toolbar.hidden = false; const input = document.querySelector('#faq-search'); const items = [...document.querySelectorAll('[data-faq]')]; const empty = document.querySelector('#faq-empty');
     function filterFaq(){ const query = (input?.value || '').trim().toLowerCase(); let count = 0; items.forEach((item) => { const match = !query || item.dataset.search.includes(query); item.hidden = !match; if (match) count += 1; }); if (empty) empty.hidden = count > 0; }
     input?.addEventListener('input', filterFaq);
   </script>
