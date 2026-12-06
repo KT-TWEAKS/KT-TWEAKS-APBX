@@ -1,77 +1,84 @@
 ---
-import fs from 'node:fs';
-import path from 'node:path';
 import BaseLayout from '../layouts/BaseLayout.astro';
-
-const catalog = JSON.parse(fs.readFileSync(path.join(process.cwd(), 'public', 'catalog.json'), 'utf8'));
-const isPublishedPlaybook = (item: any) => Boolean(
-  item?.verified &&
-  /^https:\/\//i.test(String(item?.downloadUrl || '')) &&
-  /^[0-9a-f]{64}$/i.test(String(item?.sha256 || '')),
-);
-const playbooks = Array.isArray(catalog.playbooks) ? catalog.playbooks.filter(isPublishedPlaybook) : [];
-const safeJson = JSON.stringify(playbooks).replace(/</g, '\\u003c');
+import Icon from '../components/Icon.astro';
+import { playbooks, buildList, categoryLabels, risk, size, integer } from '../data/catalog';
+const buildValue = (value?: string[]) => value?.join(', ') || 'Não informado';
 ---
-<BaseLayout title="Comparar APBX — KT APBX" description="Compare playbooks APBX verificados lado a lado." active="compare">
-  <section class="page-hero shell compare-hero">
-    <div class="eyebrow"><span class="pulse"></span> KT APBX / REVIEW LADO A LADO</div>
-    <h1>Compare antes de aplicar.</h1>
-    <p>Veja risco, escopo, compatibilidade e integridade em uma leitura única. Só releases verificadas e com download publicado entram nesta tela.</p>
-    <div class="compare-hero-meta"><span><i>✓</i> origem verificada</span><span><i>⌁</i> até 3 playbooks</span><span><i>↗</i> download direto</span></div>
+<BaseLayout title="Comparar playbooks | KT APBX" description="Compare tamanho, ações, builds declarados e SHA-256 dos playbooks APBX." active="compare">
+  <section class="page-hero shell">
+    <p class="eyebrow"><Icon name="fa-arrow-right-arrow-left" /> Catálogo / comparação</p>
+    <h1>Compare<br /><em>antes de aplicar.</em></h1>
+    <p>Selecione dois ou três playbooks diferentes e confira o que muda em cada release.</p>
   </section>
-  <section class="compare-section shell">
-    <div class="compare-control-card">
-      <div class="compare-control-copy"><div class="eyebrow">MONTE SUA REVISÃO</div><h2>Escolha os pontos de partida.</h2><p>Comece com dois itens para ativar a leitura comparativa. O terceiro é opcional.</p></div>
-      <button class="button button-ghost compare-reset" id="compare-reset" type="button">Limpar seleção</button>
-      <div class="compare-picker">
-        {['first', 'second', 'third'].map((slot, index) => <label class="select-card"><span>PLAYBOOK {String(index + 1).padStart(2, '0')}</span><select data-select={slot} aria-label={`Selecionar playbook ${index + 1}`}><option value="">Selecionar playbook…</option>{playbooks.map((item: any) => <option value={item.productCode}>{item.name} · v{item.version}</option>)}</select></label>)}
-      </div>
-      {playbooks.length < 2 ? <div class="compare-availability"><i>ⓘ</i><div><strong>Comparador pronto para o próximo release.</strong><span>Há {playbooks.length} playbook verificado disponível; a comparação lado a lado aparece assim que outro APBX for publicado.</span></div></div> : null}
+  <section class="shell page-content" aria-label="Comparador de playbooks">
+    <form class="panel compare-form" data-compare-form hidden>
+      {[1, 2, 3].map((number) => <label><span>{`Playbook ${number}`}{number === 3 && ' (opcional)'}</span><select data-compare-select><option value="">Selecionar</option>{playbooks.map((item) => <option value={item.productCode}>{item.name} · v{item.version}</option>)}</select></label>)}
+      <button class="button" type="reset">Limpar</button>
+    </form>
+    <p data-compare-status role="status" class="result-caption" hidden></p>
+    <noscript><p class="panel empty-state">A seleção interativa requer JavaScript. As fichas permanecem disponíveis no <a href="/#catalogo">catálogo</a>.</p></noscript>
+    <div class="compare-grid" data-compare-results hidden>
+      {playbooks.map((item) => <article class="panel compare-card" data-compare-code={item.productCode} hidden>
+        <p class="eyebrow">{categoryLabels[item.category ?? 'balanced'] ?? item.category}</p>
+        <h2>{item.name}</h2>
+        <dl class="compare-facts">
+          <div><dt>Autor</dt><dd>{item.author ?? 'Não informado'}</dd></div>
+          <div><dt>Versão</dt><dd>v{item.version}</dd></div>
+          <div><dt>Risco na análise</dt><dd class:list={['risk', `risk-${item.analysis?.severity ?? 'unknown'}`]}>{risk(item)}</dd></div>
+          <div><dt>Pontuação registrada</dt><dd>{Number.isFinite(item.analysis?.riskScore) ? `${item.analysis?.riskScore}/100` : 'Não informado'}</dd></div>
+          <div><dt>Tamanho</dt><dd>{size(item.analysis?.sizeBytes)}</dd></div>
+          <div><dt>Ações</dt><dd>{integer(item.analysis?.totalActions)}</dd></div>
+          <div><dt>Arquivos</dt><dd>{integer(item.analysis?.totalFiles)}</dd></div>
+          <div><dt>Rede</dt><dd>{item.analysis?.networkRequired == null ? 'Não informado' : item.analysis.networkRequired > 0 ? 'Uso de rede registrado' : 'Sem uso de rede declarado'}</dd></div>
+          <div><dt>Builds declarados</dt><dd>{buildValue(buildList(item))}</dd></div>
+          <div><dt>SHA-256</dt><dd><code>{item.sha256}</code></dd></div>
+        </dl>
+        <a class="text-link" href={`/#playbook-${item.productCode}`}>Ver ficha e download <Icon name="fa-arrow-right" /></a>
+      </article>)}
     </div>
-    <div id="compare-output" class="compare-output"><div class="empty-state compact"><span class="empty-icon">⇄</span><h3>Selecione dois ou mais itens</h3><p>A comparação mostra o que muda antes de você baixar e revisar no KT WIRZADE.</p></div></div>
+    <div class="compare-note"><Icon name="fa-circle-info" /><p>O hash confirma a integridade do arquivo recebido. A comparação não garante que o playbook seja apropriado ao seu computador.</p></div>
   </section>
-  <script is:inline define:vars={{ safeJson }}>
-    const items = JSON.parse(safeJson);
-    const selects = [...document.querySelectorAll('[data-select]')];
-    const output = document.querySelector('#compare-output');
-    const reset = document.querySelector('#compare-reset');
-    const esc = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
-    const size = (value) => { const bytes = Number(value || 0); return bytes ? `${(bytes / 1048576).toFixed(1)} MB` : '—'; };
-    const category = { gaming:'Gaming', performance:'Performance', privacy:'Privacidade', lightweight:'Leve', balanced:'Balanceado' };
-    const severity = { ok:'Baixo risco', low:'Baixo risco', medium:'Risco médio', high:'Alto risco', critical:'Crítico' };
-    const severityTone = (value) => ['ok','low','medium','high','critical'].includes(String(value)) ? String(value) : 'unknown';
-    const severityText = (value) => severity[value] || 'Auditado';
-    const list = (value) => Array.isArray(value) && value.length ? value.join(', ') : '—';
-    const valueOf = (item, key) => {
-      if (key === 'version') return `v${item.version || '—'}`;
-      if (key === 'category') return category[item.category] || item.category || 'Balanceado';
-      if (key === 'severity') return severityText(item.analysis?.severity);
-      if (key === 'riskScore') return Number.isFinite(Number(item.analysis?.riskScore)) ? `${Number(item.analysis.riskScore)}/100` : '—';
-      if (key === 'size') return size(item.analysis?.sizeBytes);
-      if (key === 'actions') return Number(item.analysis?.totalActions || 0).toLocaleString('pt-BR');
-      if (key === 'files') return Number(item.analysis?.totalFiles || 0).toLocaleString('pt-BR');
-      if (key === 'network') return Number(item.analysis?.networkRequired || 0) > 0 ? 'Necessita rede' : 'Sem rede declarada';
-      if (key === 'builds') return list(item.analysis?.supportedBuilds);
-      if (key === 'hash') return item.sha256 || '—';
-      if (key === 'code') return item.productCode || '—';
-      return item[key] || '—';
-    };
-    function render() {
-      const chosen = selects.map((select) => items.find((item) => String(item.productCode) === select.value)).filter(Boolean);
-      if (chosen.length < 2) {
-        output.innerHTML = '<div class="empty-state compact"><span class="empty-icon">⇄</span><h3>Selecione dois ou mais itens</h3><p>A comparação mostra o que muda antes de você baixar e revisar no KT WIRZADE.</p></div>';
-        return;
-      }
-      const rows = [
-        ['ProductCode', 'code'], ['Versão', 'version'], ['Autor', 'author'], ['Categoria', 'category'],
-        ['Auditoria', 'severity'], ['Pontuação de risco', 'riskScore'], ['Tamanho', 'size'], ['Ações', 'actions'],
-        ['Arquivos', 'files'], ['Rede', 'network'], ['Builds compatíveis', 'builds'], ['SHA-256', 'hash'],
-      ];
-      const summaries = chosen.map((item) => `<article class="compare-selection-card"><div class="compare-selection-top"><span class="card-index">${esc(item.productCode)}</span><span class="compare-verified"><i>✓</i> Verificado no WIRZADE</span></div><h3>${esc(item.name)}</h3><p>${esc(item.publicNotes || item.description || 'Release publicada no catálogo oficial.')}</p><div class="compare-selection-metrics"><span><small>RISCO</small><b class="severity-${severityTone(item.analysis?.severity)}">${esc(severityText(item.analysis?.severity))}</b></span><span><small>AÇÕES</small><b>${esc(valueOf(item, 'actions'))}</b></span><span><small>VERSÃO</small><b>${esc(valueOf(item, 'version'))}</b></span></div><a class="text-link" href="${esc(item.downloadUrl)}" target="_blank" rel="noreferrer">Abrir download <span>↗</span></a></article>`).join('');
-      const tableRows = rows.map(([label, key]) => { const values = chosen.map((item) => String(valueOf(item, key))); const different = new Set(values).size > 1; return `<div class="compare-row${different ? ' is-different' : ''}"><span>${label}</span>${values.map((value) => `<b>${esc(value)}</b>`).join('')}</div>`; }).join('');
-      output.innerHTML = `<div class="compare-results"><div class="compare-results-head"><div><div class="eyebrow">REVISÃO CONCLUÍDA</div><h2>${chosen.length} releases verificadas lado a lado</h2><p>Linhas destacadas mostram onde existe diferença entre os itens selecionados.</p></div><span class="compare-results-badge"><i>✓</i> somente catálogo verificado</span></div><div class="compare-selection-grid">${summaries}</div><div class="compare-table" style="--compare-columns:${chosen.length}"><div class="compare-table-head"><span>CRITÉRIO</span>${chosen.map((item) => `<div class="compare-head-item"><strong>${esc(item.name)}</strong><small>v${esc(item.version || '—')} · ${esc(item.productCode)}</small></div>`).join('')}</div>${tableRows}<div class="compare-table-actions">${chosen.map((item) => `<a class="button button-primary" href="${esc(item.downloadUrl)}" target="_blank" rel="noreferrer">Baixar ${esc(item.name)} ↗</a>`).join('')}</div></div><p class="compare-footnote"><i>ⓘ</i> Verificado confirma a origem, o hash e o download publicado. Ainda assim, abra o APBX no KT WIRZADE e leia as ações antes de aplicar.</p></div>`;
-    }
-    selects.forEach((select) => select.addEventListener('change', render));
-    reset?.addEventListener('click', () => { selects.forEach((select) => { select.value = ''; }); render(); });
-  </script>
 </BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-compare-form]');
+  const output = document.querySelector<HTMLElement>('[data-compare-results]');
+  const status = document.querySelector<HTMLElement>('[data-compare-status]');
+  const fields = [...document.querySelectorAll<HTMLSelectElement>('[data-compare-select]')];
+  const cards = [...document.querySelectorAll<HTMLElement>('[data-compare-code]')];
+  if (form && output && status) {
+    const render = () => {
+      const unique = new Set<string>();
+      for (const field of fields) {
+        if (field.value && unique.has(field.value)) field.value = '';
+        if (field.value) unique.add(field.value);
+      }
+      fields.forEach((field) => [...field.options].forEach((option) => {
+        option.disabled = Boolean(option.value && option.value !== field.value && unique.has(option.value));
+      }));
+      const selection = [...unique];
+      cards.forEach((card) => {
+        const index = selection.indexOf(card.dataset.compareCode ?? '');
+        card.hidden = index === -1;
+        if (index >= 0) card.style.order = String(index);
+      });
+      output.hidden = selection.length < 2;
+      status.textContent = selection.length < 2
+        ? 'Selecione pelo menos dois playbooks diferentes.'
+        : `${selection.length} playbooks selecionados`;
+    };
+    const requested = new URLSearchParams(location.search).get('playbook');
+    const first = fields[0];
+    if (requested && first && [...first.options].some((option) => option.value === requested)) first.value = requested;
+    form.hidden = false;
+    status.hidden = false;
+    form.addEventListener('change', render);
+    form.addEventListener('submit', (event) => event.preventDefault());
+    form.addEventListener('reset', (event) => {
+      event.preventDefault();
+      fields.forEach((field) => { field.value = ''; });
+      render();
+    });
+    render();
+  }
+</script>

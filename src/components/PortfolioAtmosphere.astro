@@ -1,0 +1,104 @@
+---
+import '../styles/portfolio-atmosphere.css';
+
+const fallbackContours = Array.from({ length: 11 }, (_, i) => {
+  const y = 285 + i * 14;
+  return `M-150 ${y + 115} C40 ${y + 150} 94 ${y - 87} 299 ${y - 18} S518 ${y + 178} 697 ${y + 34} 970 ${y - 268} 1448 ${y + 26}`;
+});
+---
+
+<div class="kt-portfolio-atmosphere" aria-hidden="true">
+  <svg class="kt-wave-fallback" viewBox="0 0 1200 740" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <g>{fallbackContours.map((path) => <path d={path} />)}</g>
+  </svg>
+  <canvas class="kt-field-canvas" data-kt-portfolio-canvas></canvas>
+  <div class="kt-field-veil"></div>
+</div>
+
+<script>
+  import { AmbientEngine } from '../scripts/ambient-engine';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-kt-portfolio-canvas]');
+  const control = document.querySelector<HTMLButtonElement>('[data-kt-motion]');
+  const page = document.querySelector<HTMLElement>('.kt-portfolio-home');
+
+  if (canvas && control && page) {
+    const signature = page.querySelector<HTMLElement>('[data-kt-draw-signature]');
+    let signatureComplete = false;
+
+    const finishSignature = (): void => {
+      signatureComplete = true;
+      signature?.classList.remove('kt-signature-armed', 'kt-signature-drawing');
+    };
+
+    if (signature && 'IntersectionObserver' in window) {
+      signature.classList.add('kt-signature-armed');
+      const observer = new IntersectionObserver(([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        if (page.classList.contains('kt-motion-off') || signatureComplete) {
+          finishSignature();
+          return;
+        }
+        signature.classList.add('kt-signature-drawing');
+      }, { threshold: .30 });
+      observer.observe(signature);
+      signature.addEventListener('animationend', (event) => {
+        if (event.target instanceof Element && event.target.classList.contains('sign-tip')) finishSignature();
+      });
+    }
+    let engine: AmbientEngine | undefined;
+    let manuallyPaused = false;
+    const preferenceKey = 'kt-apbx-waves-paused-v1';
+    try {
+      manuallyPaused = localStorage.getItem(preferenceKey) === 'yes';
+    } catch {
+      // Storage is optional; the toggle still works within this document.
+    }
+
+    const sync = (): void => {
+      const paused = manuallyPaused;
+      page.classList.toggle('kt-motion-off', paused);
+      page.classList.toggle('kt-page-hidden', document.hidden);
+      if (paused) finishSignature();
+      document.documentElement.classList.toggle('kt-home-motion-off', paused);
+      control.setAttribute('aria-pressed', String(paused));
+      const label = paused ? 'Ativar movimento' : 'Pausar movimento';
+      control.textContent = paused ? 'Ativar' : 'Pausar';
+      control.setAttribute('aria-label', label);
+      control.title = label;
+      if (!paused && !engine) {
+        engine = new AmbientEngine(canvas, (available) => page.classList.toggle('kt-wave-canvas-active', available));
+        engine.setVisible(!document.hidden);
+        engine.bind();
+      }
+      engine?.setVisible(!document.hidden);
+      engine?.setEnabled(!paused);
+    };
+
+    control.hidden = false;
+    control.addEventListener('click', () => {
+      manuallyPaused = !manuallyPaused;
+      try {
+        localStorage.setItem(preferenceKey, manuallyPaused ? 'yes' : 'no');
+      } catch {
+        // Storage is optional; the toggle still works within this document.
+      }
+      sync();
+    });
+    document.addEventListener('visibilitychange', sync);
+    sync();
+
+    // The SVG remains interactive when neither WebGL nor a 2D canvas is available.
+    const hasFallbackOnly = (): boolean => !manuallyPaused && !page.classList.contains('kt-wave-canvas-active');
+    window.addEventListener('pointermove', (event) => {
+      if (!hasFallbackOnly() || event.pointerType === 'touch') return;
+      page.style.setProperty('--kt-wave-x', `${(event.clientX / window.innerWidth - .5) * 34}px`);
+      page.style.setProperty('--kt-wave-y', `${(event.clientY / window.innerHeight - .5) * 24}px`);
+    }, { passive: true });
+    window.addEventListener('scroll', () => {
+      if (hasFallbackOnly()) page.style.setProperty('--kt-wave-scroll', `${Math.min(window.scrollY, 900) * .045}px`);
+    }, { passive: true });
+
+  }
+</script>
