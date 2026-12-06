@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "postbuild": "npm run verify:security",
+    "verify:security": "node scripts/verify-security-policy.mjs",
     "preview": "astro preview",
     "astro": "astro"
   },

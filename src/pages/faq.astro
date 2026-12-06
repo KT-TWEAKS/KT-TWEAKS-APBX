@@ -27,9 +27,25 @@ const questions = [
     <div class="no-results" id="faq-empty" hidden><strong>Nenhuma resposta encontrada.</strong><span>Tente outro termo ou limpe a busca.</span></div>
   </section>
   <section class="manifest-section shell"><div class="manifest-card faq-callout"><div><div class="eyebrow">DECISÃO INFORMADA</div><h2>Integridade é parte do fluxo.</h2><p>Confira o hash no cartão, leia o changelog e use o KT WIRZADE para revisar o impacto antes de aplicar qualquer alteração.</p></div><div class="manifest-actions"><a class="button button-primary" href="/comparar">Comparar playbooks</a><a class="button button-ghost" href="/termos">Ver termos e limites</a></div></div></section>
-  <script is:inline>
-    const toolbar = document.querySelector('.faq-toolbar'); if (toolbar) toolbar.hidden = false; const input = document.querySelector('#faq-search'); const items = [...document.querySelectorAll('[data-faq]')]; const empty = document.querySelector('#faq-empty');
-    function filterFaq(){ const query = (input?.value || '').trim().toLowerCase(); let count = 0; items.forEach((item) => { const match = !query || item.dataset.search.includes(query); item.hidden = !match; if (match) count += 1; }); if (empty) empty.hidden = count > 0; }
-    input?.addEventListener('input', filterFaq);
-  </script>
 </BaseLayout>
+
+<script>
+  const toolbar = document.querySelector<HTMLElement>('.faq-toolbar');
+  const search = document.querySelector<HTMLInputElement>('#faq-search');
+  const items = [...document.querySelectorAll<HTMLDetailsElement>('[data-faq]')];
+  const empty = document.querySelector<HTMLElement>('#faq-empty');
+
+  if (toolbar && search && empty) {
+    toolbar.hidden = false;
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLocaleLowerCase('pt-BR');
+      let count = 0;
+      for (const item of items) {
+        const match = !query || (item.dataset.search ?? '').includes(query);
+        item.hidden = !match;
+        if (match) count += 1;
+      }
+      empty.hidden = count > 0;
+    });
+  }
+</script>
