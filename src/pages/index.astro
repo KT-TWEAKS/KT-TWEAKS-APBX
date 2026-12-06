@@ -34,7 +34,9 @@ import { playbooks, buildList, categoryLabels, categories, builds, descriptionOf
       <button class="button" type="reset">Limpar</button>
     </form>
     <p class="result-caption"><span data-catalog-count role="status">{playbooks.length} playbooks</span><span>Builds declarados na análise, não um teste de compatibilidade.</span></p>
-    <p class="panel empty-state" data-catalog-empty hidden>Nenhum playbook corresponde aos filtros.</p>
+    {playbooks.length === 0
+      ? <p class="panel empty-state">Não há playbooks disponíveis no momento. As novas versões aparecerão aqui quando forem publicadas.</p>
+      : <p class="panel empty-state" data-catalog-empty hidden>Nenhum playbook corresponde aos filtros.</p>}
     <div class="cards" id="catalog-grid">
       {playbooks.map((item) => {
         const category = item.category ?? 'balanced';
