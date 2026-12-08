@@ -26,6 +26,8 @@ test('rejects duplicate IDs or hashes, missing approval and malformed metadata',
   x.playbooks.push({...x.playbooks[0],productCode:'fixture',verified:false,version:'../1',analysis:{sizeBytes:-1,sha256:'no'}});
   assert.equal(inspectCatalog(x).errors.length,7);
   assert.equal(inspectCatalog({...x,schemaVersion:1}).errors.length,1);
+  x.playbooks[0].sha256={toLowerCase:7};
+  assert.match(inspectCatalog(x).errors[0],/SHA-256 inválido/);
 });
 test('official release URL policy refuses unrelated downloads and invalid assets',()=>{
   assert.equal(assetIdentity(LINK.replace('github.com','example.org')),null);

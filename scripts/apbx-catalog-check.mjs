@@ -36,18 +36,19 @@ export function inspectCatalog(catalog) {
     if (!validId(p.version,VERSION)) fail('versão inválida');
     if (p.verified!==true || p.storage!=='release') fail('apenas APBX aprovados em Releases pertencem ao catálogo');
     if (!timestamp(p.publishedAt) || !timestamp(p.verifiedAt)) fail('datas de publicação ou verificação inválidas');
-    if (typeof p.sha256!=='string' || !DIGEST.test(p.sha256)) fail('SHA-256 inválido');
-    else if (hashes.has(p.sha256.toLowerCase())) fail('SHA-256 duplicado');
-    else hashes.add(p.sha256.toLowerCase());
+    const hash=typeof p.sha256==='string' && DIGEST.test(p.sha256) ? p.sha256.toLowerCase() : null;
+    if (!hash) fail('SHA-256 inválido');
+    else if (hashes.has(hash)) fail('SHA-256 duplicado');
+    else hashes.add(hash);
     const a=assetIdentity(p.downloadUrl);
     if (!a) fail('link de pacote não aponta para uma Release oficial');
     else {
       const key=a.tag+'/'+a.filename;
       if (urls.has(key)) fail('asset duplicado');
       urls.add(key);
-      assets.push({...a, where, hash:p.sha256?.toLowerCase?.(), bytes:p.analysis?.sizeBytes});
+      assets.push({...a, where, hash, bytes:p.analysis?.sizeBytes});
     }
-    if (p.analysis?.sha256 != null && (typeof p.analysis.sha256 !== 'string' || p.analysis.sha256.toLowerCase()!==p.sha256?.toLowerCase?.())) fail('SHA-256 da análise não corresponde ao arquivo');
+    if (p.analysis?.sha256 != null && (typeof p.analysis.sha256 !== 'string' || p.analysis.sha256.toLowerCase()!==hash)) fail('SHA-256 da análise não corresponde ao arquivo');
     if (p.analysis?.sizeBytes != null && (!Number.isSafeInteger(p.analysis.sizeBytes) || p.analysis.sizeBytes<0 || p.analysis.sizeBytes>MAX_BYTES)) fail('tamanho informado na análise é inválido');
   }
   for (const [i,p] of catalog.changes.entries()) {
@@ -77,7 +78,7 @@ export async function checkReleaseMetadata(assets, lookup) {
     if (!found || found.state!=='uploaded' || !Number.isSafeInteger(found.size) || found.size<1 || found.size>MAX_BYTES) {
       errors.push(a.where+': asset ausente ou com tamanho inválido'); continue;
     }
-    if (found.digest?.toLowerCase?.()!=='sha256:'+a.hash) errors.push(a.where+': SHA-256 do asset diverge ou não foi fornecido pelo GitHub');
+    if (typeof found.digest!=='string' || found.digest.toLowerCase()!=='sha256:'+a.hash) errors.push(a.where+': SHA-256 do asset diverge ou não foi fornecido pelo GitHub');
     if (a.bytes>0 && found.size!==a.bytes) errors.push(a.where+': tamanho do asset diverge da análise');
   }
   return errors;
