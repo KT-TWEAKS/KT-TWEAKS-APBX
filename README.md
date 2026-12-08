@@ -34,6 +34,21 @@ npm run build
 
 Consulte o [FAQ](https://kt-tweaks-apbx.vercel.app/faq) ou [abra uma issue](https://github.com/KT-TWEAKS/KT-TWEAKS-APBX/issues) para relatar problemas.
 
+
+## Testes automáticos do catálogo
+
+Em **Actions → Testes do catálogo APBX**, o GitHub valida o esquema, o ProductCode, a versão, o SHA-256 e os links oficiais. O fluxo também testa a criação e atualização de registros usando apenas cópias temporárias com dados sintéticos.
+
+Em `main`, inclusive após uma publicação do painel ou numa execução manual, o teste confere os metadados públicos das Releases: presença do asset, SHA-256 informado pelo GitHub e tamanho quando declarado pelo catálogo. Se o catálogo estiver vazio, a etapa informa que não há arquivos para validar.
+
+```bash
+node --test scripts/apbx-catalog-check.test.mjs
+node scripts/verify-apbx-catalog.mjs
+node scripts/verify-apbx-catalog.mjs --releases
+```
+
+O fluxo é somente leitura: não baixa, extrai ou executa playbooks, não publica nada e não certifica que as ações de um pacote sejam seguras para aplicar.
+
 ## Licença
 
 [GPL-3.0](LICENSE) · Um projeto da [KT TWEAKS](https://github.com/KT-TWEAKS).

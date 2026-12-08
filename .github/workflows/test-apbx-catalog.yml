@@ -1,0 +1,39 @@
+name: Testes do catálogo APBX
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+  workflow_run:
+    workflows: ['Publicar APBX enviado pelo licensing']
+    branches: [main]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  catalog:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Run tests with synthetic fixtures
+        run: node --test scripts/apbx-catalog-check.test.mjs
+      - name: Validate catalog structure
+        run: node scripts/verify-apbx-catalog.mjs
+      - name: Verify public Releases metadata
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/verify-apbx-catalog.mjs --releases
