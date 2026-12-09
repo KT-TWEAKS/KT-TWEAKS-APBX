@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-09T01:52:43.841Z",
+  "updatedAt": "2026-12-09T02:07:51.304Z",
   "playbooks": [
     {
       "productCode": "64",
@@ -57,6 +57,82 @@
           "commands": 104,
           "apps": 49,
           "others": 1912
+        }
+      }
+    },
+    {
+      "productCode": "AtomOS",
+      "name": "Atom Playbook",
+      "author": "Project Atom",
+      "version": "0.0.8",
+      "description": "Strip Windows to the best possible. Lowest CPU, RAM and disk usage.",
+      "category": "performance",
+      "tags": [],
+      "featured": false,
+      "source": "ktw",
+      "verified": true,
+      "verifiedAt": "2026-10-08T22:33:19.167Z",
+      "publishedAt": "2026-12-09T02:07:51.289Z",
+      "storage": "release",
+      "sha256": "c790ef47d0891e3e64481dcb865f65f0de3349ac02ff6aae90c339051e69c251",
+      "downloadUrl": "https://github.com/KT-TWEAKS/KT-TWEAKS-APBX/releases/download/apbx-atomos-v0.0.8/Atom.Playbook.v0.0.8.apbx",
+      "website": "https://www.atom-os.com/",
+      "git": null,
+      "publicNotes": "",
+      "analysis": {
+        "analyzedAt": "2026-10-08T22:29:37.905Z",
+        "engineVersion": "1.0.1",
+        "sizeBytes": 125001407,
+        "totalFiles": 232,
+        "taskFiles": 15,
+        "totalActions": 1127,
+        "networkRequired": 0,
+        "parseErrors": 0,
+        "severity": "high",
+        "riskScore": 100,
+        "risks": [
+          "Comando que modifica dados de boot: bcdedit /set disabledynamictick yes  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /deletevalue useplatformclock  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set {current} nx optin  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set {current} recoveryenabled no  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set {current} disableelamdrivers yes  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set bootmenupolicy Legacy  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set {current} hypervisorlaunchtype off  <Performance (Configuration/Tasks/05-performance.yml)>",
+          "Comando que remove tarefas agendadas: schtasks /Delete /TN \"\\Microsoft\\Windows\\AppxAllUserStore\\UScheduler\" /F 2>nul  <Final (Configuration/Tasks/10-final.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set disabledynamictick yes  <Gaming (Configuration/Tasks/12-gaming.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set useplatformtick yes  <Gaming (Configuration/Tasks/12-gaming.yml)>",
+          "Comando que modifica dados de boot: bcdedit /set tscsyncpolicy enhanced  <Gaming (Configuration/Tasks/12-gaming.yml)>"
+        ],
+        "supportedBuilds": [
+          "19044",
+          "19045",
+          "22000",
+          "22621",
+          "22631",
+          "23620",
+          "26100",
+          "26200",
+          "27000",
+          "27100",
+          "27200",
+          "27300",
+          "27400",
+          "27500",
+          "27600",
+          "27700",
+          "27800",
+          "27900",
+          "28000"
+        ],
+        "optionsCount": 0,
+        "actionCounts": {
+          "registry": 527,
+          "services": 174,
+          "files": 0,
+          "downloads": 0,
+          "commands": 76,
+          "apps": 187,
+          "others": 163
         }
       }
     },
@@ -135,6 +211,15 @@
     }
   ],
   "changes": [
+    {
+      "id": "AtomOS-1796782071304",
+      "productCode": "AtomOS",
+      "name": "Atom Playbook",
+      "version": "0.0.8",
+      "type": "publish",
+      "date": "2026-12-09T02:07:51.304Z",
+      "summary": "Playbook verificado e publicado."
+    },
     {
       "id": "kt-legacy-c94cb7410fc0b7d40cda9a132b24187e6a8c4653-1796781164051",
       "productCode": "kt-legacy-c94cb7410fc0b7d40cda9a132b24187e6a8c4653",
