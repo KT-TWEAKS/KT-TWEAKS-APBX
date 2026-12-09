@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-09T02:08:47.434Z",
+  "updatedAt": "2026-12-09T02:08:51.643Z",
   "playbooks": [
     {
       "productCode": "64",
@@ -475,6 +475,15 @@
     }
   ],
   "changes": [
+    {
+      "id": "AtomOS-1796782131643",
+      "productCode": "AtomOS",
+      "name": "Atom Playbook",
+      "version": "0.0.8",
+      "type": "updated",
+      "date": "2026-12-09T02:08:51.643Z",
+      "summary": "Dados atualizados."
+    },
     {
       "id": "48-1796782127434",
       "productCode": "48",
