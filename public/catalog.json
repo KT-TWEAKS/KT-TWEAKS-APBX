@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "updatedAt": "2026-12-09T02:08:42.581Z",
+  "updatedAt": "2026-12-09T02:08:47.434Z",
   "playbooks": [
     {
       "productCode": "64",
@@ -256,6 +256,63 @@
       }
     },
     {
+      "productCode": "48",
+      "name": "SynergyOS",
+      "author": "by Kwanteks",
+      "version": "1.6.0",
+      "description": "SynergyOS is an official verified playbook that delivers a high-performance Windows transformation designed for gamers, power users, and latency enthusiasts.",
+      "category": "performance",
+      "tags": [],
+      "featured": false,
+      "source": "ktw",
+      "verified": true,
+      "verifiedAt": "2026-10-08T22:52:31.733Z",
+      "publishedAt": "2026-12-09T02:08:47.434Z",
+      "storage": "release",
+      "sha256": "3a940cedf063fc743cb05de1e852ae260715d25dc872467efbe974f38afddacd",
+      "downloadUrl": "https://github.com/KT-TWEAKS/KT-TWEAKS-APBX/releases/download/apbx-48-v1.6.0/SynergyOS.apbx",
+      "website": "https://discord.gg/kwanteks",
+      "git": null,
+      "publicNotes": "",
+      "analysis": {
+        "analyzedAt": "2026-10-08T22:51:59.918Z",
+        "engineVersion": "1.0.1",
+        "sizeBytes": 19668754,
+        "totalFiles": 117,
+        "taskFiles": 9,
+        "totalActions": 409,
+        "networkRequired": 2,
+        "parseErrors": 0,
+        "severity": "high",
+        "riskScore": 43,
+        "risks": [
+          "2 download(s)/etapa(s) precisam de internet durante a aplicacao.",
+          "Download executavel: https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x64.exe  <Software (Configuration/Tasks/software.yml)>",
+          "Download executavel: https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-x86.exe  <Software (Configuration/Tasks/software.yml)>"
+        ],
+        "supportedBuilds": [
+          "19044",
+          "19045",
+          "22000",
+          "22621",
+          "22631",
+          "22635",
+          "26100",
+          "26200"
+        ],
+        "optionsCount": 0,
+        "actionCounts": {
+          "registry": 189,
+          "services": 60,
+          "files": 5,
+          "downloads": 2,
+          "commands": 37,
+          "apps": 67,
+          "others": 49
+        }
+      }
+    },
+    {
       "productCode": "Vain",
       "name": "Vain playbook",
       "author": "V1.4.0",
@@ -418,6 +475,15 @@
     }
   ],
   "changes": [
+    {
+      "id": "48-1796782127434",
+      "productCode": "48",
+      "name": "SynergyOS",
+      "version": "1.6.0",
+      "type": "publish",
+      "date": "2026-12-09T02:08:47.434Z",
+      "summary": "Playbook verificado e publicado."
+    },
     {
       "id": "Vain-1796782122581",
       "productCode": "Vain",
